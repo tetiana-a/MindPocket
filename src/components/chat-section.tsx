@@ -14,17 +14,24 @@ export function ChatSection() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   useEffect(() => {
     const premiumStatus = localStorage.getItem('mindpocket_premium') === 'true';
     setIsPremium(premiumStatus);
+    setConsent(localStorage.getItem('mindpocket_chat_consent') === 'yes');
   }, []);
+
+  const giveConsent = () => {
+    localStorage.setItem('mindpocket_chat_consent', 'yes');
+    setConsent(true);
+  };
 
   const userMessagesCount = messages.filter((m) => m.role === 'user').length;
   const isLimitReached = !isPremium && userMessagesCount >= FREE_LIMIT;
 
   const sendMessage = async () => {
-    if (!input.trim() || loading) return;
+    if (!input.trim() || loading || !consent) return;
 
     if (isLimitReached) {
       window.location.href = '/premium';
@@ -49,6 +56,7 @@ export function ChatSection() {
         body: JSON.stringify({
           message: userText,
           history: messages,
+          consent: true,
         }),
       });
 
@@ -83,6 +91,19 @@ export function ChatSection() {
             : `Free messages: ${Math.min(userMessagesCount, FREE_LIMIT)} / ${FREE_LIMIT}`}
         </p>
       </div>
+
+      {!consent && (
+        <div className="mb-4 rounded-3xl border border-white/10 bg-white/10 p-5 text-sm text-white/80">
+          <p className="mb-3">
+            Zprávy z chatu mohou obsahovat citlivé údaje o vašem zdraví. Aby vám AI mohla odpovědět,
+            odesíláme je ke zpracování společnosti OpenAI (USA). Neukládáme je na našem serveru.
+            Chat neslouží jako lékařská pomoc; v krizi volejte 112 nebo Linku první psychické pomoci 116 123.
+          </p>
+          <button onClick={giveConsent} className="w-full rounded-2xl bg-white text-black py-3 font-semibold">
+            Souhlasím se zpracováním zpráv
+          </button>
+        </div>
+      )}
 
       {isLimitReached && (
         <div className="mb-4 rounded-3xl border border-white/10 bg-white/10 p-5 text-center">
@@ -126,7 +147,7 @@ export function ChatSection() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          disabled={isLimitReached || loading}
+          disabled={isLimitReached || loading || !consent}
           placeholder={
             isLimitReached
               ? 'Unlock Premium to continue...'
@@ -140,7 +161,7 @@ export function ChatSection() {
 
         <button
           onClick={sendMessage}
-          disabled={isLimitReached || loading}
+          disabled={isLimitReached || loading || !consent}
           className="px-5 rounded-2xl bg-white text-black font-medium disabled:opacity-40"
         >
           →
