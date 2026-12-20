@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Wind, Play, Pause, RotateCcw, Clock, ArrowLeft } from 'lucide-react';
 
-type Phase = 'idle' | 'inhale' | 'hold' | 'exhale' | 'complete';
+type Phase = 'idle' | 'inhale' | 'hold' | 'holdAfter' | 'exhale' | 'complete';
 
 type Exercise = {
   id: string;
